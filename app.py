@@ -1,6 +1,11 @@
 import os
+import sys
 from contextlib import asynccontextmanager
 from pathlib import Path
+
+BASE_DIR = Path(__file__).resolve().parent.parent
+if str(BASE_DIR) not in sys.path:
+    sys.path.insert(0, str(BASE_DIR))
 
 from fastapi import FastAPI
 from fastapi.responses import FileResponse
@@ -13,7 +18,6 @@ from shared.runtime_config import enable_cors, mount_runtime_config
 from student import routes as student_routes
 from teacher import routes as teacher_routes
 
-BASE_DIR = Path(__file__).resolve().parent.parent
 SHARED_DIR = BASE_DIR / "shared"
 DIRECTOR_DIR = BASE_DIR / "director"
 
