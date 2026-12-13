@@ -1,0 +1,8 @@
+{
+  "name": "New York Campus — Director Console",
+  "short_name": "NYC Director",
+  "start_url": "/director",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#0a3161"
+}

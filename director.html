@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>New York Campus — Director Management Console</title>
+  <link rel="manifest" href="/director-assets/manifest.json" />
+  <link rel="stylesheet" href="/shared-assets/styles.css" />
+</head>
+<body class="theme-director">
+  <header class="usa-top-banner">
+    <div class="usa-banner-canton">
+      <img class="usa-flag-svg" src="/shared-assets/usa-flag.webp" alt="USA Flag" />
+      <div class="usa-banner-title">
+        <strong>New York Campus</strong>
+        <span>Director Management Console</span>
+      </div>
+    </div>
+    <div class="usa-banner-actions">
+      <span class="pill pill-accent">Director App</span>
+      <span id="director-nav-pill" class="pill hidden"></span>
+      <button id="director-logout-btn" class="btn btn-danger btn-sm hidden">Sign Out</button>
+    </div>
+  </header>
+
+  <!-- Director Login -->
+  <main id="director-auth-view" class="container-narrow">
+    <div class="card">
+      <h2 style="margin: 0 0 0.4rem;">Director Sign In</h2>
+      <p class="muted" style="margin: 0 0 1rem; font-size: 0.9rem;">
+        Full administrative access to manage teachers, licenses, students, classrooms, specialities, and live sessions.
+      </p>
+      <div class="alert alert-info">
+        Default Director account: <span class="mono">director@academy.local</span> / <span class="mono">Director@2026</span>
+        (you can change this password inside Settings after logging in).
+      </div>
+      <form id="director-login-form" class="list-stack">
+        <div class="field">
+          <label for="dir-login-email">Director Email</label>
+          <input id="dir-login-email" type="email" required value="director@academy.local" />
+        </div>
+        <div class="field">
+          <label for="dir-login-password">Password</label>
+          <input id="dir-login-password" type="password" required placeholder="Enter director password" />
+        </div>
+        <button class="btn btn-primary" type="submit">Enter Director Console</button>
+      </form>
+    </div>
+  </main>
+
+  <!-- Director Console -->
+  <main id="director-app-view" class="container hidden">
+    <div id="director-stats-grid" class="stats-grid"></div>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-dir-tab="teachers" type="button">Teachers &amp; Licenses</button>
+      <button class="tab-btn" data-dir-tab="students" type="button">Students</button>
+      <button class="tab-btn" data-dir-tab="structure" type="button">Classrooms &amp; Specialities</button>
+      <button class="tab-btn" data-dir-tab="sessions" type="button">Sessions &amp; Live Streams</button>
+      <button class="tab-btn" data-dir-tab="settings" type="button">Director Settings</button>
+    </div>
+
+    <!-- Tab 1: Teachers & Licenses -->
+    <section id="dir-tab-teachers" class="list-stack">
+      <div class="card">
+        <h3 style="margin: 0 0 0.85rem;">Generate Teacher License Keys</h3>
+        <form id="dir-create-license-form" class="form-grid">
+          <div class="field">
+            <label for="dir-lic-count">How Many Keys</label>
+            <input id="dir-lic-count" type="number" min="1" max="20" value="1" required />
+          </div>
+          <div class="field">
+            <label for="dir-lic-spec">Restrict Speciality (optional)</label>
+            <select id="dir-lic-spec"></select>
+          </div>
+          <div class="field">
+            <label for="dir-lic-exp">Expires On (optional)</label>
+            <input id="dir-lic-exp" type="date" />
+          </div>
+          <div class="field">
+            <label for="dir-lic-note">Note (optional)</label>
+            <input id="dir-lic-note" type="text" placeholder="e.g. Math Dept 2026" />
+          </div>
+          <div class="full">
+            <button class="btn btn-primary" type="submit">Generate License Key(s)</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="row-between" style="margin-bottom:0.75rem;">
+          <h3 style="margin:0;">Registered Teachers</h3>
+          <button id="dir-refresh-teachers" class="btn btn-secondary btn-sm" type="button">Refresh</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Teacher</th>
+                <th>Email</th>
+                <th>Speciality</th>
+                <th>License Status</th>
+                <th>License Key</th>
+                <th>Sessions</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="dir-teachers-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin: 0 0 0.75rem;">Issued License Keys</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>License Key</th>
+                <th>Speciality</th>
+                <th>Status</th>
+                <th>Assigned Teacher</th>
+                <th>Expires</th>
+                <th>Note</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="dir-licenses-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 2: Students -->
+    <section id="dir-tab-students" class="list-stack hidden">
+      <div class="card">
+        <div class="row-between" style="margin-bottom:0.85rem;">
+          <h3 style="margin:0;">Student Directory</h3>
+          <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+            <input id="dir-st-search" type="text" placeholder="Search name, email, birth place..." style="width:220px;" />
+            <select id="dir-st-filter-class" style="width:160px;"></select>
+            <select id="dir-st-filter-spec" style="width:170px;"></select>
+            <button id="dir-st-search-btn" class="btn btn-primary btn-sm" type="button">Filter</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Last Name</th>
+                <th>First Name</th>
+                <th>Classroom</th>
+                <th>Speciality</th>
+                <th>Date of Birth</th>
+                <th>Place of Birth</th>
+                <th>Email</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="dir-students-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 3: Classrooms & Specialities -->
+    <section id="dir-tab-structure" class="grid-2 hidden">
+      <div class="card">
+        <h3 style="margin: 0 0 0.75rem;">Classrooms</h3>
+        <form id="dir-add-classroom-form" class="list-stack" style="margin-bottom:1rem;">
+          <div class="form-grid">
+            <div class="field">
+              <label for="dir-cls-name">Classroom Name *</label>
+              <input id="dir-cls-name" type="text" required placeholder="e.g. Class D1" />
+            </div>
+            <div class="field">
+              <label for="dir-cls-level">Level / Year</label>
+              <input id="dir-cls-level" type="text" placeholder="e.g. Year 1" />
+            </div>
+            <div class="field full">
+              <label for="dir-cls-desc">Description</label>
+              <input id="dir-cls-desc" type="text" placeholder="Optional details" />
+            </div>
+          </div>
+          <button class="btn btn-primary btn-sm" type="submit">Add Classroom</button>
+        </form>
+        <div id="dir-classrooms-list" class="list-stack"></div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin: 0 0 0.75rem;">Specialities</h3>
+        <form id="dir-add-speciality-form" class="list-stack" style="margin-bottom:1rem;">
+          <div class="field">
+            <label for="dir-spec-name">Speciality Name *</label>
+            <input id="dir-spec-name" type="text" required placeholder="e.g. Artificial Intelligence" />
+          </div>
+          <div class="field">
+            <label for="dir-spec-desc">Description</label>
+            <input id="dir-spec-desc" type="text" placeholder="Optional details" />
+          </div>
+          <button class="btn btn-primary btn-sm" type="submit">Add Speciality</button>
+        </form>
+        <div id="dir-specialities-list" class="list-stack"></div>
+      </div>
+    </section>
+
+    <!-- Tab 4: Sessions -->
+    <section id="dir-tab-sessions" class="card hidden">
+      <div class="row-between" style="margin-bottom:0.85rem;">
+        <h3 style="margin:0;">All Live &amp; Scheduled Sessions</h3>
+        <button id="dir-refresh-sessions" class="btn btn-secondary btn-sm" type="button">Refresh</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Title</th>
+              <th>Teacher</th>
+              <th>Classroom</th>
+              <th>Speciality</th>
+              <th>Status</th>
+              <th>Live / Attended</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="dir-sessions-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Tab 5: Settings -->
+    <section id="dir-tab-settings" class="card hidden" style="max-width:520px;">
+      <h3 style="margin:0 0 0.85rem;">Change Director Password</h3>
+      <form id="dir-change-pw-form" class="list-stack">
+        <div class="field">
+          <label for="dir-cur-pw">Current Password</label>
+          <input id="dir-cur-pw" type="password" required />
+        </div>
+        <div class="field">
+          <label for="dir-new-pw">New Password (min 6 chars)</label>
+          <input id="dir-new-pw" type="password" required minlength="6" />
+        </div>
+        <button class="btn btn-primary" type="submit">Update Password</button>
+      </form>
+    </section>
+  </main>
+
+  <!-- Edit Student Modal -->
+  <div id="dir-edit-student-modal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="row-between" style="margin-bottom: 1rem;">
+        <h3 style="margin:0;">Edit Student Record</h3>
+        <button id="dir-close-edit-student" class="btn btn-secondary btn-sm" type="button">✕</button>
+      </div>
+      <form id="dir-edit-student-form" class="form-grid">
+        <input id="dir-edit-st-id" type="hidden" />
+        <div class="field">
+          <label for="dir-edit-st-last">Last Name</label>
+          <input id="dir-edit-st-last" type="text" required />
+        </div>
+        <div class="field">
+          <label for="dir-edit-st-first">First Name</label>
+          <input id="dir-edit-st-first" type="text" required />
+        </div>
+        <div class="field">
+          <label for="dir-edit-st-class">Classroom</label>
+          <select id="dir-edit-st-class" required></select>
+        </div>
+        <div class="field">
+          <label for="dir-edit-st-spec">Speciality</label>
+          <select id="dir-edit-st-spec" required></select>
+        </div>
+        <div class="field">
+          <label for="dir-edit-st-dob">Date of Birth</label>
+          <input id="dir-edit-st-dob" type="date" required />
+        </div>
+        <div class="field">
+          <label for="dir-edit-st-pob">Place of Birth</label>
+          <input id="dir-edit-st-pob" type="text" required />
+        </div>
+        <div class="full" style="display:flex; gap:0.65rem; justify-content:flex-end; margin-top:0.5rem;">
+          <button id="dir-cancel-edit-student" class="btn btn-secondary" type="button">Cancel</button>
+          <button class="btn btn-primary" type="submit">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Attendance Modal -->
+  <div id="dir-attendance-modal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="row-between" style="margin-bottom: 1rem;">
+        <h3 id="dir-att-title" style="margin:0;">Session Attendance</h3>
+        <button id="dir-close-att" class="btn btn-secondary btn-sm" type="button">✕</button>
+      </div>
+      <div id="dir-att-body" class="list-stack"></div>
+    </div>
+  </div>
+
+  <script src="/config.js"></script>
+  <script src="/shared-assets/common.js"></script>
+  <script src="/director-assets/director.js"></script>
+</body>
+</html>
